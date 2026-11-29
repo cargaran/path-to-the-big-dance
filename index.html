@@ -42,6 +42,11 @@ p.sub{color:var(--dim);font-size:14px;line-height:1.5;margin:4px 0 10px;max-widt
 .ap{color:var(--accent);font-weight:900;font-size:12px;margin-left:6px}
 .star{background:none;border:0;font-size:20px;color:var(--gold);min-height:2.25rem;width:2.25rem;flex-shrink:0;padding:0}
 .badge{display:inline-flex;border-radius:999px;padding:3px 9px;font-size:11px;font-weight:800;color:#fff;white-space:nowrap}
+.teamlogo{position:relative;flex:0 0 auto;display:inline-block;width:24px;height:24px;border-radius:6px;overflow:hidden;background:#fff;border:1px solid var(--border)}
+.teamlogo .tl-chip{position:absolute;inset:0;display:grid;place-items:center;background:#fff;color:var(--dim);font-size:8.5px;font-weight:800;letter-spacing:.01em}
+.teamlogo img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#fff}
+.teamlogo.lg{width:34px;height:34px}
+.teamlogo.lg .tl-chip{font-size:11px}
 .cr{font-size:12px;font-weight:800;background:var(--surface-alt);border-radius:999px;padding:3px 9px;white-space:nowrap}
 .list{list-style:none;margin:8px 0 0;padding:0}
 .list .row{border:0;border-bottom:1px solid var(--border);border-radius:0;margin:0;background:none}
@@ -263,6 +268,17 @@ function esc(s){return String(s==null?"":s).replace(/&/g,"&amp;").replace(/</g,"
 function byId(g,id){var a=data[g].teams;for(var i=0;i<a.length;i++)if(a[i].id===id)return a[i];return null;}
 function badge(t){var r=rungFor(t),labels=rungLabels(gender),colors=["var(--st-in)","var(--st-bubble)","var(--st-next)","var(--st-out)"];return '<span class="badge" style="background:'+colors[r]+'">'+labels[r]+"</span>";}
 function ratingHtml(t){return t.rating!=null?'<span class="cr">Cargaran Rating '+(t.rating>=0?"+":"")+Number(t.rating).toFixed(1)+(t.ratingRank!=null?" · #"+t.ratingRank:"")+"</span>":"";}
+/* team-logos-v1: school logo beside the name (style guide §6.10). Display-only
+   hotlink from ESPN's CDN keyed by the team's ESPN id — basketball ids are the
+   canonical NCAA logo ids (pattern verified by live requests, Nov 29, 2026).
+   Logos are never downloaded or bundled. The initials chip sits behind the
+   img; a missing or failed logo removes the img via onerror and reveals the
+   chip — never a broken-image icon, never a blank gap. */
+function logoHtml(t,lg){
+  return '<span class="teamlogo'+(lg?" lg":"")+'"><span class="tl-chip">'+esc(t.abbr||"")+"</span>"
+   +(t.id?'<img loading="lazy" alt="" src="https://a.espncdn.com/i/teamlogos/ncaa/500/'+t.id+'.png" onerror="this.remove()">':"")
+   +"</span>";
+}
 /* sports-search-fix-v1: one filter routine shared by typing, Search button, Enter, and the conference dropdown. */
 function teamMatches(t,q){return !q||t.name.toLowerCase().indexOf(q)>=0||t.shortName.toLowerCase().indexOf(q)>=0;}
 function teamVisible(t){var q=search.trim().toLowerCase();return (!confFilter||t.conference===confFilter)&&teamMatches(t,q);}
@@ -288,6 +304,7 @@ function rowHtml(t,compact){
   var fav=follows[t.id];
   return '<div class="row team-row'+(compact?" compact":"")+'" data-team="'+t.id+'">'
    +'<button class="star" data-follow="'+t.id+'" aria-label="Follow '+esc(t.name)+'">'+(fav?"★":"☆")+"</button>"
+   +logoHtml(t)
    +'<span class="nm" data-open="'+t.id+'">'+esc(t.name)+(t.apRank!=null?'<span class="ap">#'+t.apRank+"</span>":"")
    +(compact?"":"<small>"+esc(confShort(t.conference))+" · "+t.wins+"-"+t.losses+(t.declineNote?" · decline history":"")+"</small>")+"</span>"
    +ratingHtml(t)
@@ -305,6 +322,7 @@ function renderDetail(){
   var stand=confStandings(t), pos=stand.findIndex(function(x){return x.id===t.id;})+1;
   var r=rungFor(t), ladder=ladderInfo(gender);
   var h='<div class="card" style="margin-top:14px"><div style="display:flex;gap:10px;align-items:flex-start">'
+   +logoHtml(t,true)
    +'<div style="flex:1;min-width:0"><h3 style="font-size:20px;text-transform:none">'+esc(t.name)+"</h3>"
    +'<p class="sub" style="margin:0">'+esc(t.conference)+" · "+t.wins+"-"+t.losses+" overall · "+t.confWins+"-"+t.confLosses+" in conference"
    +(pos>0?" · No. "+pos+" in the standings":"")+(t.streak?" · Streak "+esc(t.streak):"")+"</p>"
@@ -320,7 +338,7 @@ function renderDetail(){
   if(t.declineNote)h+='<div class="card" style="margin-top:10px;border-left:4px solid var(--accent)"><h3>Decline history — read before projecting</h3><p class="sub" style="margin:0">'+esc(t.declineNote)+"</p></div>";
   if(gender==="men"&&CROWN[t.conference])h+='<div class="card" style="margin-top:10px"><h3>The Crown contract rule applies here</h3><p class="sub" style="margin:0">'+esc(t.shortName)+" plays in a Crown partner league ("+esc(confShort(t.conference))+"). If it lands a College Basketball Crown auto bid — top two non-NCAA teams in the league by NET — and declines it, it is contractually barred from the NIT too.</p></div>";
   h+='<div class="card" style="margin-top:10px"><h3>'+esc(confShort(t.conference))+' standings</h3><ol class="list">'
-   +stand.map(function(x,i){return '<li class="row" data-team="'+x.id+'"><span style="width:22px;text-align:right;color:var(--dim);font-weight:700">'+(i+1)+'</span><span class="nm" data-open="'+x.id+'" style="'+(x.id===t.id?"font-weight:900":"")+'">'+esc(x.name)+(x.apRank!=null?'<span class="ap">AP '+x.apRank+"</span>":"")+'</span><span class="rec">'+x.confWins+"-"+x.confLosses+" · "+x.wins+"-"+x.losses+"</span></li>";}).join("")
+   +stand.map(function(x,i){return '<li class="row" data-team="'+x.id+'"><span style="width:22px;text-align:right;color:var(--dim);font-weight:700">'+(i+1)+'</span>'+logoHtml(x)+'<span class="nm" data-open="'+x.id+'" style="'+(x.id===t.id?"font-weight:900":"")+'">'+esc(x.name)+(x.apRank!=null?'<span class="ap">AP '+x.apRank+"</span>":"")+'</span><span class="rec">'+x.confWins+"-"+x.confLosses+" · "+x.wins+"-"+x.losses+"</span></li>";}).join("")
    +"</ol></div>";
   el.innerHTML=h; wire(el);
 }
@@ -424,7 +442,7 @@ function render(){
         if(sres){picBubble=sg.bubble;pbmap=smap;}
       }
     }
-    $("bubbleSection").innerHTML='<div class="card" style="padding:6px 12px">'+picBubble.map(function(id,i){var t=pbmap[id];if(!t||!teamVisible(t))return "";return '<div class="row team-row" data-team="'+t.id+'" style="border:0;border-bottom:1px solid var(--border);border-radius:0;margin:0;background:none"><span style="width:26px;text-align:right;font-weight:900;color:var(--dim)">'+(i+1)+'</span><button class="star" data-follow="'+t.id+'" aria-label="Follow '+esc(t.name)+'">'+(follows[t.id]?"★":"☆")+'</button><span class="nm" data-open="'+t.id+'">'+esc(t.name)+"<small>"+esc(confShort(t.conference))+"</small></span>"+ratingHtml(t)+'<span class="rec">'+t.wins+"-"+t.losses+"</span>"+badge(t)+"</div>";}).join("")+"</div>";
+    $("bubbleSection").innerHTML='<div class="card" style="padding:6px 12px">'+picBubble.map(function(id,i){var t=pbmap[id];if(!t||!teamVisible(t))return "";return '<div class="row team-row" data-team="'+t.id+'" style="border:0;border-bottom:1px solid var(--border);border-radius:0;margin:0;background:none"><span style="width:26px;text-align:right;font-weight:900;color:var(--dim)">'+(i+1)+'</span><button class="star" data-follow="'+t.id+'" aria-label="Follow '+esc(t.name)+'">'+(follows[t.id]?"★":"☆")+'</button>'+logoHtml(t)+'<span class="nm" data-open="'+t.id+'">'+esc(t.name)+"<small>"+esc(confShort(t.conference))+"</small></span>"+ratingHtml(t)+'<span class="rec">'+t.wins+"-"+t.losses+"</span>"+badge(t)+"</div>";}).join("")+"</div>";
     wire($("bubbleSection"));
   } else {
     $("bubbleSection").innerHTML="";
