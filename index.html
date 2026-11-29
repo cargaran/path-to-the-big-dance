@@ -13,7 +13,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700;800;900&family=Archivo+Narrow:wght@500;600;700&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#faf6ef;--surface:#ffffff;--surface-alt:#f1ead9;--text:#14213a;--dim:#5b6b82;--border:#ddd3bd;--accent:#e85d1f;--accent-text:#ffffff;--navy:#0b1f3a;--navy-text:#f4efe4;--gold:#c9920e;--radius:12px;--st-in:#0b7a43;--st-bubble:#96690a;--st-next:#3e5c8a;--st-out:#5b6b82;--live:#c8102e;--searchbar-h:104px}
+:root{--bg:#faf6ef;--surface:#ffffff;--surface-alt:#f1ead9;--text:#14213a;--dim:#5b6b82;--border:#ddd3bd;--accent:#e85d1f;--accent-text:#ffffff;--navy:#0b1f3a;--navy-text:#f4efe4;--gold:#c9920e;--radius:12px;--st-in:#0b7a43;--st-bubble:#96690a;--st-next:#3e5c8a;--st-out:#5b6b82;--live:#c8102e;--searchbar-h:104px;--tabs-h:0px}
 @media (prefers-color-scheme: dark){:root{--bg:#081426;--surface:#0f2242;--surface-alt:#16305c;--text:#f0ead9;--dim:#9fb0c6;--border:#27436e;--accent:#ff7a33;--accent-text:#14213a;--gold:#e0aa2e}}
 *{box-sizing:border-box}html,body{margin:0;padding:0}
 body{background:var(--bg);color:var(--text);font-family:"Archivo",system-ui,sans-serif;-webkit-font-smoothing:antialiased}
@@ -68,7 +68,10 @@ p.sub{color:var(--dim);font-size:14px;line-height:1.5;margin:4px 0 10px;max-widt
 .btn.small{min-height:36px;font-size:12px;padding:0 14px}
 .rail{display:flex;gap:6px;overflow-x:auto;padding:8px 0 2px;-webkit-overflow-scrolling:touch}
 .rail .pill{flex:0 0 auto;margin:0}
-.conf-block-h{display:flex;align-items:center;gap:10px;width:100%;min-height:48px;background:var(--bg);border:0;border-bottom:1px solid var(--border);padding:10px 4px;text-align:left;font-family:"Archivo Narrow",sans-serif;font-size:13px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--dim);position:sticky;top:var(--searchbar-h);z-index:5}
+.conf-block-h{display:flex;align-items:center;gap:10px;width:100%;min-height:48px;background:var(--bg);border:0;border-bottom:1px solid var(--border);padding:10px 4px;text-align:left;font-family:"Archivo Narrow",sans-serif;font-size:13px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--dim);position:sticky;top:calc(var(--searchbar-h) + var(--tabs-h));z-index:5}
+.tabs{display:grid;grid-template-columns:1fr 1fr;overflow:hidden;border-radius:var(--radius);border:1px solid var(--border);background:var(--surface);margin-top:12px;position:sticky;top:var(--searchbar-h);z-index:20}
+.tabs button{padding:10px;font-size:15px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;background:none;border:0;color:var(--dim);min-height:2.75rem}
+.tabs button.on{background:var(--navy);color:var(--navy-text);box-shadow:inset 0 -4px 0 var(--accent)}
 .conf-block-h[aria-expanded="true"]{color:var(--text)}
 .conf-block-h .cb-name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .conf-block-h .cb-meta{font-weight:600;white-space:nowrap}
@@ -106,18 +109,28 @@ p.sub{color:var(--dim);font-size:14px;line-height:1.5;margin:4px 0 10px;max-widt
   </div>
   </div>
 
-  <section id="followingSection" aria-label="Following"></section>
+  <div class="tabs" role="tablist" aria-label="Main views" id="mainTabs">
+    <button type="button" role="tab" id="tabBtnOverview" class="on" aria-selected="true" aria-controls="panelOverview" data-tab="overview">Overview</button>
+    <button type="button" role="tab" id="tabBtnPicture" aria-selected="false" aria-controls="panelPicture" data-tab="picture">Early Picture</button>
+  </div>
+
   <section id="detailSection" aria-label="Team detail"></section>
 
+  <div id="panelOverview" role="tabpanel" aria-labelledby="tabBtnOverview">
+  <section id="followingSection" aria-label="Following"></section>
+
+  <section aria-label="AP Top 25"><h2 id="top25Title">AP Top 25</h2><div id="top25Section"></div></section>
+
+  <section aria-label="All teams"><h2 id="teamsTitle">Teams by conference</h2><div id="teamsSection"></div></section>
+  </div>
+
+  <div id="panelPicture" role="tabpanel" aria-labelledby="tabBtnPicture" hidden>
   <section aria-label="Early bubble board">
     <h2>The early picture</h2>
     <p class="sub">The first 76 lines of the picture — ranked teams first, then the strongest records — each with the postseason rung it tracks toward today. NCAA field: 76. Below it, <span id="ladderNames">men fall to the NIT (24), then the College Basketball Crown (8)</span>. This is a snapshot of today, not a bracket projection.</p>
     <div id="bubbleSection"></div>
   </section>
-
-  <section aria-label="AP Top 25"><h2 id="top25Title">AP Top 25</h2><div id="top25Section"></div></section>
-
-  <section aria-label="All teams"><h2 id="teamsTitle">Teams by conference</h2><div id="teamsSection"></div></section>
+  </div>
 
   <footer class="foot">
     <p id="footAsOf"></p>
@@ -219,6 +232,7 @@ function saveJSON(k,v){try{localStorage.setItem(PREFIX+k,JSON.stringify(v));}cat
 var snapshot=window.CARGARAN_SNAPSHOT||{asOf:null,netStatus:"",men:{teams:[],bubble:[],apTop25:[]},women:{teams:[],bubble:[],apTop25:[]}};
 var data=loadJSON("cache",null)||snapshot;
 var gender="men", selectedId=null, search="", confFilter="";
+var activeTab="overview";
 var follows={}; loadJSON("follow",[]).forEach(function(id){follows[id]=1;});
 var openConfs={};
 function $(id){return document.getElementById(id);}
@@ -362,8 +376,22 @@ function render(){
   $("followingSection").innerHTML=favTeams.length?("<h2>Following</h2>"+favTeams.map(function(t){return rowHtml(t);}).join("")):"";
   wire($("followingSection"));
   var bmap={}; g.teams.forEach(function(t){bmap[t.id]=t;});
-  $("bubbleSection").innerHTML='<div class="card" style="padding:6px 12px">'+g.bubble.map(function(id,i){var t=bmap[id];if(!t||!teamVisible(t))return "";return '<div class="row team-row" data-team="'+t.id+'" style="border:0;border-bottom:1px solid var(--border);border-radius:0;margin:0;background:none"><span style="width:26px;text-align:right;font-weight:900;color:var(--dim)">'+(i+1)+'</span><button class="star" data-follow="'+t.id+'" aria-label="Follow '+esc(t.name)+'">'+(follows[t.id]?"★":"☆")+'</button><span class="nm" data-open="'+t.id+'">'+esc(t.name)+"<small>"+esc(confShort(t.conference))+"</small></span>"+ratingHtml(t)+'<span class="rec">'+t.wins+"-"+t.losses+"</span>"+badge(t)+"</div>";}).join("")+"</div>";
-  wire($("bubbleSection"));
+  /* early-picture-tab-v1: the picture lives behind its tab. Its rows are built
+     only when the Early Picture tab is active — or while a search/filter is
+     active, when every section renders in the flat filtered form (spec §1.7)
+     and the tab bar steps aside. On the Overview tab the picture DOM is absent. */
+  var searching=!!(search||confFilter);
+  var tabsEl=$("mainTabs"); if(tabsEl)tabsEl.style.display=searching?"none":"";
+  var ovP=$("panelOverview"); if(ovP)ovP.hidden=!searching&&activeTab!=="overview";
+  var picP=$("panelPicture"); if(picP)picP.hidden=!searching&&activeTab!=="picture";
+  var tO=$("tabBtnOverview"); if(tO){tO.className=activeTab==="overview"?"on":"";tO.setAttribute("aria-selected",activeTab==="overview"?"true":"false");}
+  var tP=$("tabBtnPicture"); if(tP){tP.className=activeTab==="picture"?"on":"";tP.setAttribute("aria-selected",activeTab==="picture"?"true":"false");}
+  if(searching||activeTab==="picture"){
+    $("bubbleSection").innerHTML='<div class="card" style="padding:6px 12px">'+g.bubble.map(function(id,i){var t=bmap[id];if(!t||!teamVisible(t))return "";return '<div class="row team-row" data-team="'+t.id+'" style="border:0;border-bottom:1px solid var(--border);border-radius:0;margin:0;background:none"><span style="width:26px;text-align:right;font-weight:900;color:var(--dim)">'+(i+1)+'</span><button class="star" data-follow="'+t.id+'" aria-label="Follow '+esc(t.name)+'">'+(follows[t.id]?"★":"☆")+'</button><span class="nm" data-open="'+t.id+'">'+esc(t.name)+"<small>"+esc(confShort(t.conference))+"</small></span>"+ratingHtml(t)+'<span class="rec">'+t.wins+"-"+t.losses+"</span>"+badge(t)+"</div>";}).join("")+"</div>";
+    wire($("bubbleSection"));
+  } else {
+    $("bubbleSection").innerHTML="";
+  }
   $("top25Title").textContent="AP Top 25 · "+(gender==="men"?"Men":"Women");
   $("top25Section").innerHTML=g.apTop25.map(function(id){var t=bmap[id];if(!t||!teamVisible(t))return "";return rowHtml(t);}).join("");
   wire($("top25Section"));
@@ -398,6 +426,16 @@ function maybeAd(){
 }
 function maybeAdHourly(){var st=loadJSON("adstate",{opens:0,lastAd:0});if(st.opens>=2&&(!st.lastAd||Date.now()-st.lastAd>=3600000)){st.lastAd=Date.now();saveJSON("adstate",st);var ov=$("adOverlay");if(ov)ov.className="overlay open";var btn=$("adClose");if(btn){btn.disabled=false;btn.addEventListener("click",function(){ov.className="overlay";});}}}
 /* ---- events ---- */
+function setTab(t){if(t!=="overview"&&t!=="picture")return;activeTab=t;render();}
+$("tabBtnOverview").addEventListener("click",function(){setTab("overview");});
+$("tabBtnPicture").addEventListener("click",function(){setTab("picture");});
+$("mainTabs").addEventListener("keydown",function(e){
+  if(e.key!=="ArrowLeft"&&e.key!=="ArrowRight")return;
+  e.preventDefault();
+  var next=activeTab==="overview"?"picture":"overview";
+  setTab(next);
+  var btn=$(next==="overview"?"tabBtnOverview":"tabBtnPicture"); if(btn&&btn.focus)btn.focus();
+});
 $("menBtn").addEventListener("click",function(){gender="men";selectedId=null;search="";openConfs=followedConfs();var si=$("searchInput");if(si)si.value="";render();});
 $("womenBtn").addEventListener("click",function(){gender="women";selectedId=null;search="";openConfs=followedConfs();var si=$("searchInput");if(si)si.value="";render();});
 $("searchInput").addEventListener("input",function(e){search=e.target.value;applySearch(false);});
@@ -408,7 +446,8 @@ $("confSelect").addEventListener("change",function(e){confFilter=e.target.value;
 openConfs=followedConfs();
 render(); maybeAd(); refreshLive();
 var sbEl=$("searchbar"); if(sbEl&&sbEl.offsetHeight&&document.documentElement&&document.documentElement.style)document.documentElement.style.setProperty("--searchbar-h",sbEl.offsetHeight+"px");
-if(typeof window!=="undefined"){window.__bd={parseEspnStandings:parseEspnStandings,rungFor:rungFor,applySearch:applySearch,getData:function(){return data;},getFollows:function(){return follows;}};}
+var tbEl=$("mainTabs"); if(tbEl&&tbEl.offsetHeight&&document.documentElement&&document.documentElement.style)document.documentElement.style.setProperty("--tabs-h",(tbEl.offsetHeight+14)+"px");
+if(typeof window!=="undefined"){window.__bd={parseEspnStandings:parseEspnStandings,rungFor:rungFor,applySearch:applySearch,setTab:setTab,getTab:function(){return activeTab;},getData:function(){return data;},getFollows:function(){return follows;}};}
 })();
 </script>
 <script>
