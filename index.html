@@ -230,7 +230,30 @@ var ESPN_URLS={
 function loadJSON(k,f){try{var v=localStorage.getItem(PREFIX+k);return v?JSON.parse(v):f;}catch(e){return f;}}
 function saveJSON(k,v){try{localStorage.setItem(PREFIX+k,JSON.stringify(v));}catch(e){}}
 var snapshot=window.CARGARAN_SNAPSHOT||{asOf:null,netStatus:"",men:{teams:[],bubble:[],apTop25:[]},women:{teams:[],bubble:[],apTop25:[]}};
-var data=loadJSON("cache",null)||snapshot;
+/* picture-fallback-fix-v1: the localStorage cache is validated before it is
+   trusted. The Early Picture is the only view built from the bubble list, so
+   a cache whose bubble is missing, empty, or no longer resolves against its
+   own teams leaves exactly that tab blank while every teams-driven view
+   (Top 25, census, detail) keeps working — and refreshLive re-saved the
+   poisoned copy after every successful ESPN refresh, so it never healed.
+   A cache that fails validation is discarded for the bundled snapshot,
+   which is the picture's data of record anyway ("a snapshot of today"). */
+function dataSane(d){
+  if(!d)return false;
+  var gs=["men","women"];
+  for(var k=0;k<gs.length;k++){
+    var s=d[gs[k]];
+    if(!s||!Array.isArray(s.teams)||!s.teams.length)return false;
+    if(!Array.isArray(s.bubble)||!s.bubble.length)return false;
+    if(!Array.isArray(s.apTop25))return false;
+    var m={}; for(var i=0;i<s.teams.length;i++)m[s.teams[i].id]=1;
+    for(var j=0;j<s.bubble.length;j++)if(!m[s.bubble[j]])return false;
+  }
+  return true;
+}
+var cachedData=loadJSON("cache",null);
+var data=(cachedData&&dataSane(cachedData))?cachedData:snapshot;
+if(cachedData&&!dataSane(cachedData))saveJSON("cache",snapshot);
 var gender="men", selectedId=null, search="", confFilter="";
 var activeTab="overview";
 var follows={}; loadJSON("follow",[]).forEach(function(id){follows[id]=1;});
@@ -387,7 +410,21 @@ function render(){
   var tO=$("tabBtnOverview"); if(tO){tO.className=activeTab==="overview"?"on":"";tO.setAttribute("aria-selected",activeTab==="overview"?"true":"false");}
   var tP=$("tabBtnPicture"); if(tP){tP.className=activeTab==="picture"?"on":"";tP.setAttribute("aria-selected",activeTab==="picture"?"true":"false");}
   if(searching||activeTab==="picture"){
-    $("bubbleSection").innerHTML='<div class="card" style="padding:6px 12px">'+g.bubble.map(function(id,i){var t=bmap[id];if(!t||!teamVisible(t))return "";return '<div class="row team-row" data-team="'+t.id+'" style="border:0;border-bottom:1px solid var(--border);border-radius:0;margin:0;background:none"><span style="width:26px;text-align:right;font-weight:900;color:var(--dim)">'+(i+1)+'</span><button class="star" data-follow="'+t.id+'" aria-label="Follow '+esc(t.name)+'">'+(follows[t.id]?"★":"☆")+'</button><span class="nm" data-open="'+t.id+'">'+esc(t.name)+"<small>"+esc(confShort(t.conference))+"</small></span>"+ratingHtml(t)+'<span class="rec">'+t.wins+"-"+t.losses+"</span>"+badge(t)+"</div>";}).join("")+"</div>";
+    /* picture-fallback-fix-v1: the picture must never render blank. If the
+       active data's bubble list is missing or resolves to zero teams (a
+       corrupt or stale cache) and no search/filter is active, build the
+       picture from the bundled snapshot's bubble and teams instead. */
+    var picBubble=Array.isArray(g.bubble)?g.bubble:[], pbmap=bmap;
+    if(!searching){
+      var resolved=0; picBubble.forEach(function(id){if(pbmap[id])resolved++;});
+      var sg=snapshot[gender];
+      if(!resolved&&sg&&Array.isArray(sg.bubble)&&sg.bubble.length){
+        var smap={}; sg.teams.forEach(function(t){smap[t.id]=t;});
+        var sres=0; sg.bubble.forEach(function(id){if(smap[id])sres++;});
+        if(sres){picBubble=sg.bubble;pbmap=smap;}
+      }
+    }
+    $("bubbleSection").innerHTML='<div class="card" style="padding:6px 12px">'+picBubble.map(function(id,i){var t=pbmap[id];if(!t||!teamVisible(t))return "";return '<div class="row team-row" data-team="'+t.id+'" style="border:0;border-bottom:1px solid var(--border);border-radius:0;margin:0;background:none"><span style="width:26px;text-align:right;font-weight:900;color:var(--dim)">'+(i+1)+'</span><button class="star" data-follow="'+t.id+'" aria-label="Follow '+esc(t.name)+'">'+(follows[t.id]?"★":"☆")+'</button><span class="nm" data-open="'+t.id+'">'+esc(t.name)+"<small>"+esc(confShort(t.conference))+"</small></span>"+ratingHtml(t)+'<span class="rec">'+t.wins+"-"+t.losses+"</span>"+badge(t)+"</div>";}).join("")+"</div>";
     wire($("bubbleSection"));
   } else {
     $("bubbleSection").innerHTML="";
@@ -407,7 +444,7 @@ function refreshLive(){
     fetch(ESPN_URLS[g]).then(function(r){return r.json();}).then(function(payload){
       var map=parseEspnStandings(payload); var changed=false;
       data[g].teams.forEach(function(t){var m=map[t.id];if(m){t.wins=m.wins;t.losses=m.losses;t.confWins=m.confWins;t.confLosses=m.confLosses;t.winPct=(m.wins+m.losses)>0?Math.round(m.wins/(m.wins+m.losses)*10000)/10000:0;changed=true;}});
-      done++; if(done===2){data.asOf=new Date().toISOString();saveJSON("cache",data);var ll=$("liveLine");if(ll)ll.textContent="· Live records updated from ESPN";render();}
+      done++; if(done===2){data.asOf=new Date().toISOString();if(dataSane(data))saveJSON("cache",data);var ll=$("liveLine");if(ll)ll.textContent="· Live records updated from ESPN";render();}
     }).catch(function(){done++;});
   });
 }
