@@ -13,8 +13,8 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700;800;900&family=Archivo+Narrow:wght@500;600;700&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#faf6ef;--surface:#ffffff;--surface-alt:#f1ead9;--text:#14213a;--dim:#5b6b82;--border:#ddd3bd;--accent:#e85d1f;--navy:#0b1f3a;--navy-text:#f4efe4;--teal:#0e7c6b;--gold:#c9920e;--radius:12px}
-@media (prefers-color-scheme: dark){:root{--bg:#081426;--surface:#0f2242;--surface-alt:#16305c;--text:#f0ead9;--dim:#9fb0c6;--border:#27436e;--accent:#ff7a33;--teal:#2cb59d;--gold:#e0aa2e}}
+:root{--bg:#faf6ef;--surface:#ffffff;--surface-alt:#f1ead9;--text:#14213a;--dim:#5b6b82;--border:#ddd3bd;--accent:#e85d1f;--accent-text:#ffffff;--navy:#0b1f3a;--navy-text:#f4efe4;--gold:#c9920e;--radius:12px;--st-in:#0b7a43;--st-bubble:#96690a;--st-next:#3e5c8a;--st-out:#5b6b82;--live:#c8102e;--searchbar-h:104px}
+@media (prefers-color-scheme: dark){:root{--bg:#081426;--surface:#0f2242;--surface-alt:#16305c;--text:#f0ead9;--dim:#9fb0c6;--border:#27436e;--accent:#ff7a33;--accent-text:#14213a;--gold:#e0aa2e}}
 *{box-sizing:border-box}html,body{margin:0;padding:0}
 body{background:var(--bg);color:var(--text);font-family:"Archivo",system-ui,sans-serif;-webkit-font-smoothing:antialiased}
 button{font-family:inherit;cursor:pointer;min-height:2.25rem}a{color:var(--accent)}
@@ -25,7 +25,7 @@ button{font-family:inherit;cursor:pointer;min-height:2.25rem}a{color:var(--accen
 .meta{display:flex;flex-wrap:wrap;gap:6px;justify-content:space-between;align-items:center;margin-top:8px;font-size:12px;color:var(--dim)}
 h1{font-size:36px;line-height:.95;font-weight:900;letter-spacing:-.01em;text-transform:uppercase;margin:18px 0 8px}
 h1 .o{color:var(--accent)}
-h2{font-size:22px;font-weight:900;text-transform:uppercase;letter-spacing:-.01em;margin:26px 0 6px}
+h2{font-size:20px;font-weight:900;text-transform:uppercase;letter-spacing:-.01em;margin:26px 0 6px}
 h3{font-size:15px;font-weight:900;text-transform:uppercase;margin:0 0 6px}
 p.sub{color:var(--dim);font-size:14px;line-height:1.5;margin:4px 0 10px;max-width:62ch}
 .card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:14px}
@@ -60,6 +60,20 @@ p.sub{color:var(--dim);font-size:14px;line-height:1.5;margin:4px 0 10px;max-widt
 .btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
 .btn:disabled{opacity:.45}
 .pill{display:inline-block;border:1px solid var(--border);background:var(--surface);border-radius:999px;padding:6px 12px;font-size:12px;font-weight:600;margin:0 6px 6px 0}
+.searchbar{position:sticky;top:0;background:var(--bg);z-index:30;padding:8px 0 4px;margin-top:6px}
+.row.compact{min-height:48px;padding:6px 12px;flex-wrap:nowrap}
+.row.compact .nm{flex:1 1 auto}
+.rec,.cr{font-variant-numeric:tabular-nums}
+.census-tools{display:flex;gap:8px;margin:10px 0 2px}
+.btn.small{min-height:36px;font-size:12px;padding:0 14px}
+.rail{display:flex;gap:6px;overflow-x:auto;padding:8px 0 2px;-webkit-overflow-scrolling:touch}
+.rail .pill{flex:0 0 auto;margin:0}
+.conf-block-h{display:flex;align-items:center;gap:10px;width:100%;min-height:48px;background:var(--bg);border:0;border-bottom:1px solid var(--border);padding:10px 4px;text-align:left;font-family:"Archivo Narrow",sans-serif;font-size:13px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--dim);position:sticky;top:var(--searchbar-h);z-index:5}
+.conf-block-h[aria-expanded="true"]{color:var(--text)}
+.conf-block-h .cb-name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.conf-block-h .cb-meta{font-weight:600;white-space:nowrap}
+.conf-block-h .cb-chev{margin-left:auto}
+.conf-block-h.flash{outline:3px solid var(--accent);outline-offset:2px}
 </style>
 </head>
 <body>
@@ -81,6 +95,7 @@ p.sub{color:var(--dim);font-size:14px;line-height:1.5;margin:4px 0 10px;max-widt
     <p class="sub" style="margin-bottom:0" id="netLine"></p>
   </div>
 
+  <div class="searchbar" id="searchbar">
   <div class="controls">
     <input id="searchInput" type="search" aria-label="Search teams" placeholder="Search 360+ teams…" />
     <select id="confSelect" aria-label="Filter by conference"><option value="">All 32 conferences</option></select>
@@ -88,6 +103,7 @@ p.sub{color:var(--dim);font-size:14px;line-height:1.5;margin:4px 0 10px;max-widt
   <div class="search-actions">
     <button class="btn primary" id="searchBtn" type="button">Search</button>
     <button class="btn" id="clearBtn" type="button" style="display:none">Clear</button>
+  </div>
   </div>
 
   <section id="followingSection" aria-label="Following"></section>
@@ -101,7 +117,7 @@ p.sub{color:var(--dim);font-size:14px;line-height:1.5;margin:4px 0 10px;max-widt
 
   <section aria-label="AP Top 25"><h2 id="top25Title">AP Top 25</h2><div id="top25Section"></div></section>
 
-  <section aria-label="All teams"><h2>Teams by conference</h2><div id="teamsSection"></div></section>
+  <section aria-label="All teams"><h2 id="teamsTitle">Teams by conference</h2><div id="teamsSection"></div></section>
 
   <footer class="foot">
     <p id="footAsOf"></p>
@@ -204,10 +220,11 @@ var snapshot=window.CARGARAN_SNAPSHOT||{asOf:null,netStatus:"",men:{teams:[],bub
 var data=loadJSON("cache",null)||snapshot;
 var gender="men", selectedId=null, search="", confFilter="";
 var follows={}; loadJSON("follow",[]).forEach(function(id){follows[id]=1;});
+var openConfs={};
 function $(id){return document.getElementById(id);}
 function esc(s){return String(s==null?"":s).replace(/&/g,"&amp;").replace(/</g,"&lt;");}
 function byId(g,id){var a=data[g].teams;for(var i=0;i<a.length;i++)if(a[i].id===id)return a[i];return null;}
-function badge(t){var r=rungFor(t),labels=rungLabels(gender),colors=["var(--accent)","var(--teal)","var(--gold)","var(--dim)"];return '<span class="badge" style="background:'+colors[r]+'">'+labels[r]+"</span>";}
+function badge(t){var r=rungFor(t),labels=rungLabels(gender),colors=["var(--st-in)","var(--st-bubble)","var(--st-next)","var(--st-out)"];return '<span class="badge" style="background:'+colors[r]+'">'+labels[r]+"</span>";}
 function ratingHtml(t){return t.rating!=null?'<span class="cr">Cargaran Rating '+(t.rating>=0?"+":"")+Number(t.rating).toFixed(1)+(t.ratingRank!=null?" · #"+t.ratingRank:"")+"</span>":"";}
 /* sports-search-fix-v1: one filter routine shared by typing, Search button, Enter, and the conference dropdown. */
 function teamMatches(t,q){return !q||t.name.toLowerCase().indexOf(q)>=0||t.shortName.toLowerCase().indexOf(q)>=0;}
@@ -230,12 +247,12 @@ function applySearch(jump){
     if(row){if(row.scrollIntoView)row.scrollIntoView({behavior:"smooth",block:"center"});if(row.classList)row.classList.add("flash");if(typeof setTimeout==="function")setTimeout(function(){if(row.classList)row.classList.remove("flash");},2000);}
   }
 }
-function rowHtml(t,showConf){
+function rowHtml(t,compact){
   var fav=follows[t.id];
-  return '<div class="row team-row" data-team="'+t.id+'">'
+  return '<div class="row team-row'+(compact?" compact":"")+'" data-team="'+t.id+'">'
    +'<button class="star" data-follow="'+t.id+'" aria-label="Follow '+esc(t.name)+'">'+(fav?"★":"☆")+"</button>"
    +'<span class="nm" data-open="'+t.id+'">'+esc(t.name)+(t.apRank!=null?'<span class="ap">#'+t.apRank+"</span>":"")
-   +"<small>"+esc(confShort(t.conference))+" · "+t.wins+"-"+t.losses+(t.declineNote?" · decline history":"")+"</small></span>"
+   +(compact?"":"<small>"+esc(confShort(t.conference))+" · "+t.wins+"-"+t.losses+(t.declineNote?" · decline history":"")+"</small>")+"</span>"
    +ratingHtml(t)
    +'<span class="rec">'+t.wins+"-"+t.losses+"</span>"+badge(t)+"</div>";
 }
@@ -257,7 +274,7 @@ function renderDetail(){
    +'<p class="sub" style="margin:2px 0 0">'+(t.apRank!=null?"AP No. "+t.apRank:"Unranked in the AP poll")+(t.coachesRank!=null?" · Coaches No. "+t.coachesRank:"")+" · NET: not yet published</p>"
    +'<p style="margin:8px 0 0">'+ratingHtml(t)+"</p></div>"+badge(t)+"</div>"
    +'<ol class="ladder" style="margin-top:10px">'
-   +ladder.map(function(x,i){return '<li class="'+(i===r?"active":"")+'"><span class="n" style="background:'+["var(--accent)","var(--teal)","var(--gold)","var(--dim)"][i]+';opacity:'+(i===r?1:.45)+'">'+(i+1)+'</span><div style="flex:1"><strong>'+x.name+'</strong> <small style="color:var(--dim)">'+x.size+" · "+x.note+"</small></div>"+(i===r?'<span style="font-size:11px;font-weight:900;color:var(--accent)">TRACKING HERE</span>':"")+"</li>";}).join("")
+   +ladder.map(function(x,i){return '<li class="'+(i===r?"active":"")+'"><span class="n" style="background:'+["var(--st-in)","var(--st-bubble)","var(--st-next)","var(--st-out)"][i]+';opacity:'+(i===r?1:.45)+'">'+(i+1)+'</span><div style="flex:1"><strong>'+x.name+'</strong> <small style="color:var(--dim)">'+x.size+" · "+x.note+"</small></div>"+(i===r?'<span style="font-size:11px;font-weight:900;color:var(--accent)">TRACKING HERE</span>':"")+"</li>";}).join("")
    +"</ol>"
    +'<p class="sub">'+esc(ladderText(t,gender))+"</p>"
    +'<p class="sub"><strong>Seed path:</strong> '+esc(seedText(t,gender))+"</p>"
@@ -275,12 +292,63 @@ function wire(root){
   root.querySelectorAll("[data-open]").forEach(function(n){n.addEventListener("click",function(){selectedId=n.getAttribute("data-open");renderDetail();var d=$("detailSection");if(d&&d.scrollIntoView)d.scrollIntoView({behavior:"smooth",block:"start"});});});
   root.querySelectorAll("[data-follow]").forEach(function(n){n.addEventListener("click",function(ev){if(ev&&ev.stopPropagation)ev.stopPropagation();var id=n.getAttribute("data-follow");if(follows[id])delete follows[id];else follows[id]=1;saveJSON("follow",Object.keys(follows));render();});});
 }
+/* list-redesign-v1: collapsed census (spec §1.4). Collapse exists only in the
+   unfiltered browse state; with a search or conference filter active the census
+   renders in the flat filtered form, exactly as before (spec G4). */
+function followedConfs(){
+  var out={};
+  data[gender].teams.forEach(function(t){if(follows[t.id])out[t.conference]=1;});
+  return out;
+}
+function confSummary(conf){
+  var labels=rungLabels(gender), counts=[0,0];
+  data[gender].teams.forEach(function(t){if(t.conference===conf){var r=rungFor(t);if(r<2)counts[r]++;}});
+  var parts=[];
+  if(counts[0])parts.push(counts[0]+" "+labels[0]);
+  if(counts[1])parts.push(counts[1]+" "+labels[1]);
+  return parts.join(" · ");
+}
+function renderCensus(){
+  var el=$("teamsSection"); if(!el)return;
+  var g=data[gender];
+  if(search||confFilter){
+    var list=g.teams.filter(function(t){return teamVisible(t);});
+    var html="", lastConf=null;
+    var sorted=list.slice().sort(function(a,b){return a.conference===b.conference?(a.name<b.name?-1:1):(a.conference<b.conference?-1:1);});
+    sorted.forEach(function(t){if(t.conference!==lastConf){lastConf=t.conference;html+='<div class="conf-h">'+esc(t.conference)+"</div>";}html+=rowHtml(t);});
+    el.innerHTML=html||'<p class="sub">No teams match that search.</p>';
+    wire(el);
+    return;
+  }
+  var confs=[]; g.teams.forEach(function(t){if(confs.indexOf(t.conference)<0)confs.push(t.conference);}); confs.sort();
+  var out='<div class="census-tools"><button class="btn small" type="button" data-expandall="">Expand all</button><button class="btn small" type="button" data-collapseall="">Collapse all</button></div>';
+  out+='<div class="rail">'+confs.map(function(c){return '<button class="pill" type="button" data-confjump="'+esc(c)+'">'+esc(confShort(c))+"</button>";}).join("")+"</div>";
+  confs.forEach(function(conf){
+    var teams=g.teams.filter(function(t){return t.conference===conf;});
+    teams.sort(function(a,b){return a.name<b.name?-1:1;});
+    var open=!!openConfs[conf], sum=confSummary(conf);
+    out+='<button class="conf-block-h" type="button" data-confblock="'+esc(conf)+'" aria-expanded="'+(open?"true":"false")+'"><span class="cb-name">'+esc(conf)+'</span><span class="cb-meta">'+teams.length+" teams"+(sum?" · "+esc(sum):"")+'</span><span class="cb-chev">'+(open?"▾":"▸")+"</span></button>";
+    if(open)out+=teams.map(function(t){return rowHtml(t,true);}).join("");
+  });
+  el.innerHTML=out;
+  wire(el);
+  el.querySelectorAll("[data-confblock]").forEach(function(n){n.addEventListener("click",function(){var c=n.getAttribute("data-confblock");if(openConfs[c])delete openConfs[c];else openConfs[c]=1;renderCensus();});});
+  el.querySelectorAll("[data-expandall]").forEach(function(n){n.addEventListener("click",function(){confs.forEach(function(c){openConfs[c]=1;});renderCensus();});});
+  el.querySelectorAll("[data-collapseall]").forEach(function(n){n.addEventListener("click",function(){openConfs={};renderCensus();});});
+  el.querySelectorAll("[data-confjump]").forEach(function(n){n.addEventListener("click",function(){
+    var c=n.getAttribute("data-confjump"); openConfs[c]=1; renderCensus();
+    var target=null;
+    el.querySelectorAll("[data-confblock]").forEach(function(h){if(h.getAttribute("data-confblock")===c)target=h;});
+    if(target){if(target.scrollIntoView)target.scrollIntoView({behavior:"smooth",block:"start"});if(target.classList)target.classList.add("flash");if(typeof setTimeout==="function")setTimeout(function(){if(target.classList)target.classList.remove("flash");},2000);}
+  });});
+}
 function render(){
   var g=data[gender];
   $("menBtn").className=gender==="men"?"on":""; $("womenBtn").className=gender==="women"?"on":"";
   $("menBtn").setAttribute("aria-selected",gender==="men"?"true":"false"); $("womenBtn").setAttribute("aria-selected",gender==="women"?"true":"false");
   $("ffPill").textContent=gender==="men"?"Final Four · Apr 3 & 5 · Detroit":"Final Four · Apr 2 & 4 · Columbus";
   $("ladderNames").textContent=gender==="men"?"men fall to the NIT (24), then the College Basketball Crown (8)":"women fall to the WBIT (24), then the WNIT (32–48)";
+  $("teamsTitle").textContent="All "+g.teams.length+" teams";
   var asOf=data.asOf?new Date(data.asOf):null;
   var asOfTxt=asOf?asOf.toLocaleDateString(undefined,{month:"short",day:"numeric",year:"numeric"}):"—";
   $("asOfLine").textContent=g.teams.length+" Division I teams · 32 conferences · Data as of "+asOfTxt;
@@ -294,17 +362,12 @@ function render(){
   $("followingSection").innerHTML=favTeams.length?("<h2>Following</h2>"+favTeams.map(function(t){return rowHtml(t);}).join("")):"";
   wire($("followingSection"));
   var bmap={}; g.teams.forEach(function(t){bmap[t.id]=t;});
-  $("bubbleSection").innerHTML='<div class="card" style="padding:6px 12px">'+g.bubble.slice(0,40).map(function(id,i){var t=bmap[id];if(!t||!teamVisible(t))return "";return '<div class="row team-row" data-team="'+t.id+'" style="border:0;border-bottom:1px solid var(--border);border-radius:0;margin:0;background:none"><span style="width:26px;text-align:right;font-weight:900;color:var(--dim)">'+(i+1)+'</span><button class="star" data-follow="'+t.id+'" aria-label="Follow '+esc(t.name)+'">'+(follows[t.id]?"★":"☆")+'</button><span class="nm" data-open="'+t.id+'">'+esc(t.name)+"<small>"+esc(confShort(t.conference))+"</small></span>"+ratingHtml(t)+'<span class="rec">'+t.wins+"-"+t.losses+"</span>"+badge(t)+"</div>";}).join("")+"</div>";
+  $("bubbleSection").innerHTML='<div class="card" style="padding:6px 12px">'+g.bubble.map(function(id,i){var t=bmap[id];if(!t||!teamVisible(t))return "";return '<div class="row team-row" data-team="'+t.id+'" style="border:0;border-bottom:1px solid var(--border);border-radius:0;margin:0;background:none"><span style="width:26px;text-align:right;font-weight:900;color:var(--dim)">'+(i+1)+'</span><button class="star" data-follow="'+t.id+'" aria-label="Follow '+esc(t.name)+'">'+(follows[t.id]?"★":"☆")+'</button><span class="nm" data-open="'+t.id+'">'+esc(t.name)+"<small>"+esc(confShort(t.conference))+"</small></span>"+ratingHtml(t)+'<span class="rec">'+t.wins+"-"+t.losses+"</span>"+badge(t)+"</div>";}).join("")+"</div>";
   wire($("bubbleSection"));
   $("top25Title").textContent="AP Top 25 · "+(gender==="men"?"Men":"Women");
   $("top25Section").innerHTML=g.apTop25.map(function(id){var t=bmap[id];if(!t||!teamVisible(t))return "";return rowHtml(t);}).join("");
   wire($("top25Section"));
-  var list=g.teams.filter(function(t){return teamVisible(t);});
-  var html="", lastConf=null;
-  var sorted=list.slice().sort(function(a,b){return a.conference===b.conference?(a.name<b.name?-1:1):(a.conference<b.conference?-1:1);});
-  sorted.forEach(function(t){if(t.conference!==lastConf){lastConf=t.conference;html+='<div class="conf-h">'+esc(t.conference)+"</div>";}html+=rowHtml(t);});
-  $("teamsSection").innerHTML=html||'<p class="sub">No teams match that search.</p>';
-  wire($("teamsSection"));
+  renderCensus();
   var cb=$("clearBtn"); if(cb)cb.style.display=(search||confFilter)?"":"none";
   renderDetail();
 }
@@ -335,14 +398,16 @@ function maybeAd(){
 }
 function maybeAdHourly(){var st=loadJSON("adstate",{opens:0,lastAd:0});if(st.opens>=2&&(!st.lastAd||Date.now()-st.lastAd>=3600000)){st.lastAd=Date.now();saveJSON("adstate",st);var ov=$("adOverlay");if(ov)ov.className="overlay open";var btn=$("adClose");if(btn){btn.disabled=false;btn.addEventListener("click",function(){ov.className="overlay";});}}}
 /* ---- events ---- */
-$("menBtn").addEventListener("click",function(){gender="men";selectedId=null;search="";var si=$("searchInput");if(si)si.value="";render();});
-$("womenBtn").addEventListener("click",function(){gender="women";selectedId=null;search="";var si=$("searchInput");if(si)si.value="";render();});
+$("menBtn").addEventListener("click",function(){gender="men";selectedId=null;search="";openConfs=followedConfs();var si=$("searchInput");if(si)si.value="";render();});
+$("womenBtn").addEventListener("click",function(){gender="women";selectedId=null;search="";openConfs=followedConfs();var si=$("searchInput");if(si)si.value="";render();});
 $("searchInput").addEventListener("input",function(e){search=e.target.value;applySearch(false);});
 $("searchInput").addEventListener("keydown",function(e){if(e.key==="Enter"){e.preventDefault();applySearch(true);}});
 $("searchBtn").addEventListener("click",function(){applySearch(true);});
 $("clearBtn").addEventListener("click",function(){search="";confFilter="";var si=$("searchInput");if(si)si.value="";var cs=$("confSelect");if(cs)cs.value="";pendingJump=null;render();});
 $("confSelect").addEventListener("change",function(e){confFilter=e.target.value;applySearch(false);});
+openConfs=followedConfs();
 render(); maybeAd(); refreshLive();
+var sbEl=$("searchbar"); if(sbEl&&sbEl.offsetHeight&&document.documentElement&&document.documentElement.style)document.documentElement.style.setProperty("--searchbar-h",sbEl.offsetHeight+"px");
 if(typeof window!=="undefined"){window.__bd={parseEspnStandings:parseEspnStandings,rungFor:rungFor,applySearch:applySearch,getData:function(){return data;},getFollows:function(){return follows;}};}
 })();
 </script>

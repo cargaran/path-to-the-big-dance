@@ -1,6 +1,6 @@
-// cargaran-path-to-the-big-dance-v2 — cache-first shell; ESPN standings network-first.
-// sports-search-fix-v1
-const CACHE = 'cargaran-path-to-the-big-dance-v2';
+// cargaran-path-to-the-big-dance-v3 — cache-first shell; ESPN standings network-first.
+// sports-search-fix-v1, list-redesign-v1
+const CACHE = 'cargaran-path-to-the-big-dance-v3';
 const SHELL = ['./', './index.html', './data.js', './manifest.json', './icon-192.png', './icon-512.png', './icon-512-maskable.png'];
 
 self.addEventListener('install', (event) => {
