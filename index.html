@@ -83,6 +83,49 @@ p.sub{color:var(--dim);font-size:14px;line-height:1.5;margin:4px 0 10px;max-widt
 .conf-block-h .cb-chev{margin-left:auto}
 .conf-block-h.flash{outline:3px solid var(--accent);outline-offset:2px}
 </style>
+<script>
+/* boot-guard-v9: last-resort watchdog. The app must never sit on an empty
+   page: if the main script has not completed a first render with real team
+   rows within a few seconds of this script arming (dead script, toxic saved
+   data, a stalled shell fetch — the failure mode behind the Nov 29, 2026
+   blank-page report), show a recovery panel whose button clears the app's
+   saved data, its service-worker caches and registration, then reloads.
+   The main script sets window.__bdBooted=true after its first good render
+   and removes the panel if it ever appears over a slow-but-healthy load. */
+window.__bdBooted=false;
+(function(){
+  function hasRows(){try{return !!document.querySelector(".team-row");}catch(e){return false;}}
+  function showPanel(){
+    if(window.__bdBooted||hasRows())return;
+    if(!document.body){setTimeout(showPanel,500);return;}
+    if(document.getElementById("bootGuardPanel"))return;
+    var p=document.createElement("div");
+    p.id="bootGuardPanel";
+    p.setAttribute("role","alert");
+    p.style.cssText="position:fixed;inset:0;z-index:99;background:#faf6ef;color:#14213a;display:flex;align-items:center;justify-content:center;padding:20px;font-family:Archivo,system-ui,sans-serif";
+    p.innerHTML='<div style="max-width:440px;width:100%;background:#fff;border:1px solid #ddd3bd;border-radius:16px;padding:22px 20px">'
+      +'<h2 style="margin:0 0 8px;font-size:22px;text-transform:uppercase">Something went wrong</h2>'
+      +'<p style="margin:0 0 14px;font-size:14px;line-height:1.5;color:#5b6b82">Path to the Big Dance did not load. Your saved app data may be out of date — clearing it and reloading almost always fixes this. Your followed teams list is part of that saved data.</p>'
+      +'<button type="button" id="bootGuardClear" style="width:100%;min-height:48px;border:0;border-radius:999px;background:#e85d1f;color:#fff;font-weight:800;font-size:15px;cursor:pointer">Clear saved data &amp; reload</button>'
+      +'<button type="button" id="bootGuardReload" style="width:100%;min-height:48px;margin-top:8px;border:1px solid #ddd3bd;border-radius:999px;background:#fff;color:#14213a;font-weight:800;font-size:15px;cursor:pointer">Just reload</button>'
+      +"</div>";
+    document.body.appendChild(p);
+    document.getElementById("bootGuardReload").addEventListener("click",function(){location.reload();});
+    document.getElementById("bootGuardClear").addEventListener("click",function(){
+      try{var keys=[];for(var i=0;i<localStorage.length;i++)keys.push(localStorage.key(i));
+        keys.forEach(function(k){if(k&&k.indexOf("cargaran.bigdance.")===0)localStorage.removeItem(k);});}catch(e){}
+      var done=false;function go(){if(!done){done=true;location.reload();}}
+      setTimeout(go,1500);
+      var jobs=[];
+      try{if(window.caches&&caches.keys)jobs.push(caches.keys().then(function(ks){return Promise.all(ks.map(function(k){return caches.delete(k);}));}));}catch(e){}
+      try{if(navigator.serviceWorker&&navigator.serviceWorker.getRegistrations)jobs.push(navigator.serviceWorker.getRegistrations().then(function(rs){return Promise.all(rs.map(function(r){return r.unregister();}));}));}catch(e){}
+      if(Promise.allSettled)Promise.allSettled(jobs).then(go);else if(jobs.length)Promise.all(jobs).then(go,go);else go();
+    });
+  }
+  setTimeout(showPanel,6000);
+  setTimeout(showPanel,12000);
+})();
+</script>
 </head>
 <body>
 <div class="wrap">
@@ -166,7 +209,7 @@ var POWER={"Atlantic Coast Conference":1,"Big 12 Conference":1,"Big East Confere
 var HIGH={"American Conference":1,"Atlantic 10 Conference":1,"Missouri Valley Conference":1,"Mountain West Conference":1,"Pac-12 Conference":1,"West Coast Conference":1};
 var CROWN={"Big Ten Conference":1,"Big 12 Conference":1,"Big East Conference":1};
 function confTier(c){return POWER[c]?"power":(HIGH[c]?"high":"one-bid");}
-function confShort(c){return c.replace(/ Conference$/,"").replace("Southeastern","SEC").replace("Atlantic Coast","ACC");}
+function confShort(c){return String(c==null?"":c).replace(/ Conference$/,"").replace("Southeastern","SEC").replace("Atlantic Coast","ACC");}
 function winPct(t){return (t.wins+t.losses)>0?t.wins/(t.wins+t.losses):0;}
 function rungFor(t){
   var tier=confTier(t.conference), p=winPct(t);
@@ -243,25 +286,73 @@ var snapshot=window.CARGARAN_SNAPSHOT||{asOf:null,netStatus:"",men:{teams:[],bub
    poisoned copy after every successful ESPN refresh, so it never healed.
    A cache that fails validation is discarded for the bundled snapshot,
    which is the picture's data of record anyway ("a snapshot of today"). */
+/* boot-guard-v9: dataSane is now TOTAL — it can never throw, whatever shape
+   the saved cache has. The Nov 29, 2026 battery proved the old version died
+   on a null team entry (s.teams[i].id), killing the whole boot; and caches
+   that passed it could still kill render() via null/wrong-typed team fields.
+   So selection is now: validate (total) -> sanitize (field-level cleanup) ->
+   fall back to a sanitized snapshot clone if anything is off. */
 function dataSane(d){
-  if(!d)return false;
-  var gs=["men","women"];
-  for(var k=0;k<gs.length;k++){
-    var s=d[gs[k]];
-    if(!s||!Array.isArray(s.teams)||!s.teams.length)return false;
-    if(!Array.isArray(s.bubble)||!s.bubble.length)return false;
-    if(!Array.isArray(s.apTop25))return false;
-    var m={}; for(var i=0;i<s.teams.length;i++)m[s.teams[i].id]=1;
-    for(var j=0;j<s.bubble.length;j++)if(!m[s.bubble[j]])return false;
-  }
-  return true;
+  try{
+    if(!d||typeof d!=="object")return false;
+    var gs=["men","women"];
+    for(var k=0;k<gs.length;k++){
+      var s=d[gs[k]];
+      if(!s||typeof s!=="object")return false;
+      if(!Array.isArray(s.teams)||!s.teams.length)return false;
+      if(!Array.isArray(s.bubble)||!s.bubble.length)return false;
+      if(!Array.isArray(s.apTop25))return false;
+      var m={};
+      for(var i=0;i<s.teams.length;i++){var t=s.teams[i];if(!t||typeof t!=="object"||t.id==null)return false;m[t.id]=1;}
+      for(var j=0;j<s.bubble.length;j++)if(!m[s.bubble[j]])return false;
+      for(var a=0;a<s.apTop25.length;a++)if(!m[s.apTop25[a]])return false;
+    }
+    return true;
+  }catch(e){return false;}
+}
+function cloneObj(o){try{return JSON.parse(JSON.stringify(o));}catch(e){return null;}}
+function sanitizeData(d){
+  try{
+    if(!d||typeof d!=="object")return null;
+    var gs=["men","women"];
+    for(var k=0;k<gs.length;k++){
+      var s=d[gs[k]];
+      if(!s||typeof s!=="object"||!Array.isArray(s.teams))return null;
+      var teams=[];
+      s.teams.forEach(function(t){
+        if(!t||typeof t!=="object"||t.id==null)return;
+        function str(x){return String(x==null?"":x);}
+        function num(x){var n=Number(x);return isFinite(n)?n:0;}
+        function numOrNull(x){if(x==null)return null;var n=Number(x);return isFinite(n)?n:null;}
+        teams.push({id:t.id,name:str(t.name),shortName:str(t.shortName||t.name),abbr:str(t.abbr),
+          conference:str(t.conference),wins:num(t.wins),losses:num(t.losses),
+          confWins:num(t.confWins),confLosses:num(t.confLosses),winPct:num(t.winPct),
+          apRank:numOrNull(t.apRank),coachesRank:numOrNull(t.coachesRank),
+          rating:numOrNull(t.rating),ratingRank:numOrNull(t.ratingRank),
+          streak:typeof t.streak==="string"?t.streak:null,
+          declineNote:typeof t.declineNote==="string"?t.declineNote:null});
+      });
+      if(!teams.length)return null;
+      var m={}; teams.forEach(function(t){m[t.id]=1;});
+      function idList(x){return Array.isArray(x)?x.filter(function(id){return m[id];}):[];}
+      s.teams=teams; s.bubble=idList(s.bubble); s.apTop25=idList(s.apTop25);
+    }
+    if(typeof d.asOf!=="string"&&d.asOf!=null)d.asOf=null;
+    if(typeof d.netStatus!=="string")d.netStatus="";
+    return d;
+  }catch(e){return null;}
 }
 var cachedData=loadJSON("cache",null);
-var data=(cachedData&&dataSane(cachedData))?cachedData:snapshot;
-if(cachedData&&!dataSane(cachedData))saveJSON("cache",snapshot);
+var data=null;
+if(cachedData&&dataSane(cachedData))data=sanitizeData(cachedData);
+if(!data){
+  data=sanitizeData(cloneObj(snapshot));
+  if(cachedData)saveJSON("cache",snapshot);
+}
+if(!data)data={asOf:null,netStatus:"",men:{teams:[],bubble:[],apTop25:[]},women:{teams:[],bubble:[],apTop25:[]}};
 var gender="men", selectedId=null, search="", confFilter="";
 var activeTab="overview";
-var follows={}; loadJSON("follow",[]).forEach(function(id){follows[id]=1;});
+var follows={}; var savedFollows=loadJSON("follow",[]); if(!Array.isArray(savedFollows))savedFollows=[]; savedFollows.forEach(function(id){follows[id]=1;});
 var openConfs={};
 function $(id){return document.getElementById(id);}
 function esc(s){return String(s==null?"":s).replace(/&/g,"&amp;").replace(/</g,"&lt;");}
@@ -280,7 +371,7 @@ function logoHtml(t,lg){
    +"</span>";
 }
 /* sports-search-fix-v1: one filter routine shared by typing, Search button, Enter, and the conference dropdown. */
-function teamMatches(t,q){return !q||t.name.toLowerCase().indexOf(q)>=0||t.shortName.toLowerCase().indexOf(q)>=0;}
+function teamMatches(t,q){return !q||String(t.name||"").toLowerCase().indexOf(q)>=0||String(t.shortName||"").toLowerCase().indexOf(q)>=0;}
 function teamVisible(t){var q=search.trim().toLowerCase();return (!confFilter||t.conference===confFilter)&&teamMatches(t,q);}
 var pendingJump=null;
 function applySearch(jump){
@@ -467,8 +558,16 @@ function refreshLive(){
   });
 }
 /* ---- ad gate ---- */
+/* boot-guard-v9: ad state is coerced to a clean object — a saved "null" or
+   wrong-typed value used to throw inside maybeAd (battery seed S11). */
+function loadAdState(){
+  var st=loadJSON("adstate",null);
+  if(!st||typeof st!=="object"||Array.isArray(st))st={opens:0,lastAd:0};
+  st.opens=Number(st.opens)||0; st.lastAd=Number(st.lastAd)||0;
+  return st;
+}
 function maybeAd(){
-  var st=loadJSON("adstate",{opens:0,lastAd:0}); st.opens=(st.opens||0)+1;
+  var st=loadAdState(); st.opens=(st.opens||0)+1;
   var now=Date.now(), show=st.opens>=2&&(!st.lastAd||now-st.lastAd>=3600000);
   if(show)st.lastAd=now;
   saveJSON("adstate",st);
@@ -486,7 +585,7 @@ function maybeAd(){
   ov.addEventListener("click",function(e){if(e.target===ov)ov.className="overlay";});
   setInterval(function(){maybeAdHourly();},3600000);
 }
-function maybeAdHourly(){var st=loadJSON("adstate",{opens:0,lastAd:0});if(st.opens>=2&&(!st.lastAd||Date.now()-st.lastAd>=3600000)){st.lastAd=Date.now();saveJSON("adstate",st);var ov=$("adOverlay");if(ov)ov.className="overlay open";var btn=$("adClose");if(btn){btn.disabled=false;btn.addEventListener("click",function(){ov.className="overlay";});}}}
+function maybeAdHourly(){var st=loadAdState();if(st.opens>=2&&(!st.lastAd||Date.now()-st.lastAd>=3600000)){st.lastAd=Date.now();saveJSON("adstate",st);var ov=$("adOverlay");if(ov)ov.className="overlay open";var btn=$("adClose");if(btn){btn.disabled=false;btn.addEventListener("click",function(){ov.className="overlay";});}}}
 /* ---- events ---- */
 function setTab(t){if(t!=="overview"&&t!=="picture")return;activeTab=t;render();}
 $("tabBtnOverview").addEventListener("click",function(){setTab("overview");});
@@ -506,7 +605,23 @@ $("searchBtn").addEventListener("click",function(){applySearch(true);});
 $("clearBtn").addEventListener("click",function(){search="";confFilter="";var si=$("searchInput");if(si)si.value="";var cs=$("confSelect");if(cs)cs.value="";pendingJump=null;render();});
 $("confSelect").addEventListener("change",function(e){confFilter=e.target.value;applySearch(false);});
 openConfs=followedConfs();
-render(); maybeAd(); refreshLive();
+/* boot-guard-v9: boot can never die silently. First render is attempted with
+   the selected data; on ANY exception it retries once with a freshly
+   sanitized snapshot; maybeAd/refreshLive are isolated so a failure in one
+   cannot take the others down. A render that completes with real teams
+   marks the boot good for the head watchdog and clears its panel if a
+   slow load had already surfaced it. */
+function bootRender(){
+  render();
+  if(data&&data.men&&data.men.teams.length){
+    window.__bdBooted=true;
+    var gp=document.getElementById("bootGuardPanel");
+    if(gp&&gp.parentNode)gp.parentNode.removeChild(gp);
+  }
+}
+try{bootRender();}catch(e){try{var healed=sanitizeData(cloneObj(snapshot));if(healed)data=healed;bootRender();}catch(e2){}}
+try{maybeAd();}catch(e){}
+try{refreshLive();}catch(e){}
 var sbEl=$("searchbar"); if(sbEl&&sbEl.offsetHeight&&document.documentElement&&document.documentElement.style)document.documentElement.style.setProperty("--searchbar-h",sbEl.offsetHeight+"px");
 var tbEl=$("mainTabs"); if(tbEl&&tbEl.offsetHeight&&document.documentElement&&document.documentElement.style)document.documentElement.style.setProperty("--tabs-h",(tbEl.offsetHeight+14)+"px");
 if(typeof window!=="undefined"){window.__bd={parseEspnStandings:parseEspnStandings,rungFor:rungFor,applySearch:applySearch,setTab:setTab,getTab:function(){return activeTab;},getData:function(){return data;},getFollows:function(){return follows;}};}
