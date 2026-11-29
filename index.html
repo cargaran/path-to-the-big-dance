@@ -1,0 +1,323 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<link rel="icon" type="image/png" href="icon-192.png" />
+<link rel="apple-touch-icon" href="icon-192.png" />
+<link rel="manifest" href="manifest.json" />
+<meta name="theme-color" content="#0B1F3A" />
+<title>Path to the Big Dance — Cargaran</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700;800;900&family=Archivo+Narrow:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#faf6ef;--surface:#ffffff;--surface-alt:#f1ead9;--text:#14213a;--dim:#5b6b82;--border:#ddd3bd;--accent:#e85d1f;--navy:#0b1f3a;--navy-text:#f4efe4;--teal:#0e7c6b;--gold:#c9920e;--radius:12px}
+@media (prefers-color-scheme: dark){:root{--bg:#081426;--surface:#0f2242;--surface-alt:#16305c;--text:#f0ead9;--dim:#9fb0c6;--border:#27436e;--accent:#ff7a33;--teal:#2cb59d;--gold:#e0aa2e}}
+*{box-sizing:border-box}html,body{margin:0;padding:0}
+body{background:var(--bg);color:var(--text);font-family:"Archivo",system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+button{font-family:inherit;cursor:pointer;min-height:2.25rem}a{color:var(--accent)}
+.wrap{max-width:760px;margin:0 auto;padding:0 16px 40px}
+.toggle{display:grid;grid-template-columns:1fr 1fr;overflow:hidden;border-radius:var(--radius);border:1px solid var(--border);background:var(--surface);margin-top:16px}
+.toggle button{padding:10px;font-size:16px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;background:none;border:0;color:var(--dim)}
+.toggle button.on{background:var(--navy);color:var(--navy-text)}
+.meta{display:flex;flex-wrap:wrap;gap:6px;justify-content:space-between;align-items:center;margin-top:8px;font-size:12px;color:var(--dim)}
+h1{font-size:36px;line-height:.95;font-weight:900;letter-spacing:-.01em;text-transform:uppercase;margin:18px 0 8px}
+h1 .o{color:var(--accent)}
+h2{font-size:22px;font-weight:900;text-transform:uppercase;letter-spacing:-.01em;margin:26px 0 6px}
+h3{font-size:15px;font-weight:900;text-transform:uppercase;margin:0 0 6px}
+p.sub{color:var(--dim);font-size:14px;line-height:1.5;margin:4px 0 10px;max-width:62ch}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:14px}
+.net{border-left:4px solid var(--gold)}
+.controls{display:grid;gap:8px;margin-top:14px}
+@media(min-width:640px){.controls{grid-template-columns:1fr 220px}}
+.controls input,.controls select{width:100%;border:1px solid var(--border);border-radius:var(--radius);background:var(--surface);color:var(--text);padding:10px 12px;font-size:15px;min-height:2.75rem}
+.row{display:flex;align-items:center;gap:10px;width:100%;text-align:left;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:9px 12px;margin:0 0 6px;color:var(--text)}
+.row .nm{font-weight:700;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.row .nm small{display:block;font-weight:500;color:var(--dim);font-size:12px;white-space:normal}
+.row .rec{font-size:13px;color:var(--dim);white-space:nowrap}
+.ap{color:var(--accent);font-weight:900;font-size:12px;margin-left:6px}
+.star{background:none;border:0;font-size:20px;color:var(--gold);min-height:2.25rem;width:2.25rem;flex-shrink:0;padding:0}
+.badge{display:inline-flex;border-radius:999px;padding:3px 9px;font-size:11px;font-weight:800;color:#fff;white-space:nowrap}
+.cr{font-size:12px;font-weight:800;background:var(--surface-alt);border-radius:999px;padding:3px 9px;white-space:nowrap}
+.list{list-style:none;margin:8px 0 0;padding:0}
+.list .row{border:0;border-bottom:1px solid var(--border);border-radius:0;margin:0;background:none}
+.conf-h{font-family:"Archivo Narrow",sans-serif;font-size:14px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--dim);margin:16px 0 6px}
+.ladder{list-style:none;margin:0;padding:0}
+.ladder li{display:flex;gap:10px;align-items:center;padding:10px 4px;border-bottom:1px solid var(--border)}
+.ladder li.active{background:var(--surface-alt)}
+.ladder .n{width:30px;height:30px;border-radius:999px;display:grid;place-items:center;color:#fff;font-weight:900;flex-shrink:0}
+.grid2{display:grid;gap:12px}@media(min-width:640px){.grid2{grid-template-columns:1fr 1fr}}
+.foot{margin-top:28px;border-top:1px solid var(--border);padding-top:12px;font-size:12px;color:var(--dim);line-height:1.6}
+.overlay{position:fixed;inset:0;background:rgba(10,15,25,.55);display:none;align-items:center;justify-content:center;padding:20px;z-index:50}
+.overlay.open{display:flex}
+.sheet{background:var(--surface);color:var(--text);border-radius:16px;max-width:440px;width:100%;padding:20px}
+.adbox{border:1.5px dashed var(--border);border-radius:12px;padding:16px;text-align:center;background:var(--surface-alt)}
+.btn{border:1px solid var(--border);background:var(--surface);color:var(--text);border-radius:999px;padding:0 18px;font-weight:800;min-height:44px}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn:disabled{opacity:.45}
+.pill{display:inline-block;border:1px solid var(--border);background:var(--surface);border-radius:999px;padding:6px 12px;font-size:12px;font-weight:600;margin:0 6px 6px 0}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="toggle" role="tablist" aria-label="Men's or women's basketball">
+    <button id="menBtn" role="tab">Men's</button>
+    <button id="womenBtn" role="tab">Women's</button>
+  </div>
+  <div class="meta"><span id="asOfLine">Loading…</span><span id="liveLine"></span></div>
+
+  <header>
+    <h1>The road to a <span class="o">76-team</span> March</h1>
+    <p class="sub">New for 2027: both tournaments grow from 68 to <strong>76 teams</strong> — 32 conference champions plus 44 at-large bids, with a 24-team Opening Round replacing the old First Four. Pick any Division I team and see every path it has left: the conference tournament, the bubble, the seed line, and the ladder below the Dance.</p>
+    <span class="pill">Selection Sunday · Mar 14, 2027</span><span class="pill" id="ffPill">Final Four · Apr 3 &amp; 5 · Detroit</span>
+  </header>
+
+  <div class="card net" style="margin-top:10px">
+    <strong style="font-size:14px" id="netTitle">NET rankings: not published yet</strong>
+    <p class="sub" style="margin-bottom:0" id="netLine"></p>
+  </div>
+
+  <div class="controls">
+    <input id="searchInput" type="search" aria-label="Search teams" placeholder="Search 360+ teams…" />
+    <select id="confSelect" aria-label="Filter by conference"><option value="">All 32 conferences</option></select>
+  </div>
+
+  <section id="followingSection" aria-label="Following"></section>
+  <section id="detailSection" aria-label="Team detail"></section>
+
+  <section aria-label="Early bubble board">
+    <h2>The early picture</h2>
+    <p class="sub">The first 76 lines of the picture — ranked teams first, then the strongest records — each with the postseason rung it tracks toward today. NCAA field: 76. Below it, <span id="ladderNames">men fall to the NIT (24), then the College Basketball Crown (8)</span>. This is a snapshot of today, not a bracket projection.</p>
+    <div id="bubbleSection"></div>
+  </section>
+
+  <section aria-label="AP Top 25"><h2 id="top25Title">AP Top 25</h2><div id="top25Section"></div></section>
+
+  <section aria-label="All teams"><h2>Teams by conference</h2><div id="teamsSection"></div></section>
+
+  <footer class="foot">
+    <p id="footAsOf"></p>
+    <p>Records and polls via ESPN. The Cargaran Rating is one number per team, computed from published ratings inputs — its components are never shown. Format, selection rules, dates, and decline history verified Nov 28, 2026 from NCAA.com, NCAA.org, Fox Sports/AEG, and womensnit.com. Secondary-tournament spots are invitations, never guarantees: programs can and do decline them.</p>
+    <p><strong>Path to the Big Dance</strong> by Cargaran · <a href="https://muse.ai/s/cargaran-privacy-policies-bxn6yr32nxfxd3/Yr1BlH4d2e_Ij47E-6pFnceC9TTk2ppeSZ08MAP-DOQ#path-to-the-big-dance">Privacy Policy</a></p>
+  </footer>
+</div>
+
+<div class="overlay" id="adOverlay" role="dialog" aria-modal="true" aria-labelledby="adTitle">
+  <div class="sheet">
+    <h3 id="adTitle">Ad break</h3>
+    <div class="adbox">
+      <div style="font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--dim);font-weight:800">Advertisement</div>
+      <p style="font-weight:900;font-size:19px;margin:8px 0 4px">Path to the Big Dance</p>
+      <p class="sub" style="margin:0 auto">In the store app a short ad plays here. Sports categories get priority — sports drinks, sporting goods, live events.</p>
+      <p id="adCount" style="font-size:13px;color:var(--dim);margin:10px 0 0">Ad ends in 3s…</p>
+    </div>
+    <div style="display:flex;gap:8px;margin-top:14px"><button class="btn primary" id="adClose" disabled style="flex:1">Close</button></div>
+  </div>
+</div>
+
+<script src="data.js"></script>
+<script>
+(function(){
+"use strict";
+var PREFIX="cargaran.bigdance.";
+var POWER={"Atlantic Coast Conference":1,"Big 12 Conference":1,"Big East Conference":1,"Big Ten Conference":1,"Southeastern Conference":1};
+var HIGH={"American Conference":1,"Atlantic 10 Conference":1,"Missouri Valley Conference":1,"Mountain West Conference":1,"Pac-12 Conference":1,"West Coast Conference":1};
+var CROWN={"Big Ten Conference":1,"Big 12 Conference":1,"Big East Conference":1};
+function confTier(c){return POWER[c]?"power":(HIGH[c]?"high":"one-bid");}
+function confShort(c){return c.replace(/ Conference$/,"").replace("Southeastern","SEC").replace("Atlantic Coast","ACC");}
+function winPct(t){return (t.wins+t.losses)>0?t.wins/(t.wins+t.losses):0;}
+function rungFor(t){
+  var tier=confTier(t.conference), p=winPct(t);
+  if(t.apRank!=null)return 0;
+  if(tier==="power"&&p>=0.62)return 0;
+  if(tier==="high"&&p>=0.78)return 0;
+  if(tier==="one-bid"&&p>=0.85&&t.wins>=7)return 0;
+  if(p>=0.55&&(tier!=="one-bid"||p>=0.7))return 1;
+  if(p>=0.45)return 2;
+  return 3;
+}
+function rungLabels(g){return g==="men"?["NCAA","NIT","Crown","Out"]:["NCAA","WBIT","WNIT","Out"];}
+function rungFull(g){return g==="men"?["NCAA Tournament","NIT","College Basketball Crown","Season over"]:["NCAA Tournament","WBIT","WNIT","Season over"];}
+function ladderInfo(g){return g==="men"?[
+ {name:"NCAA Tournament",size:"76 teams",note:"32 auto bids + 44 at-large"},
+ {name:"NIT",size:"24 teams",note:"First Four Out are the No. 1 seeds"},
+ {name:"College Basketball Crown",size:"8 teams",note:"Las Vegas · Fox Sports/AEG"},
+ {name:"Season over",size:"—",note:"Or a declined invitation"}]:[
+ {name:"NCAA Tournament",size:"76 teams",note:"32 auto bids + 44 at-large"},
+ {name:"WBIT",size:"24 teams",note:"NCAA-run · First Four Out are the No. 1 seeds"},
+ {name:"WNIT",size:"32–48 teams",note:"One auto berth per conference"},
+ {name:"Season over",size:"—",note:"Or a declined invitation"}];}
+function seedText(t,g){
+  if(t.apRank!=null){var line=Math.max(1,Math.ceil(t.apRank/4));return "Tracking toward a No. "+line+" seed line (AP No. "+t.apRank+"). The committee seeds off NET and the full résumé, not the poll — expect movement once NET lands.";}
+  var tier=confTier(t.conference), r=rungFor(t);
+  if(r===0&&tier==="power")return "Tracking toward the 7–11 seed range if the at-large résumé holds — the range where the Opening Round (11/12 lines) becomes the danger to avoid.";
+  if(r===0)return "As a likely automatic-bid team from a one-bid league, the tracking range is the 12–16 seed lines — and the lowest AQs feed the Opening Round's 15/16-seed games.";
+  if(r===1)return "Off the NCAA seed list on the early read. The climb is one rung at a time: play into the field first, then worry about the line.";
+  return "Not on an NCAA seed line right now. In a one-bid league the seed is whatever the conference tournament hands you — win it and the committee places the résumé.";
+}
+function ladderText(t,g){
+  var r=rungFor(t), full=rungFull(g);
+  if(t.declineNote)return "Early read: tracking toward the "+full[r]+". But this program has decline history (see below) — for "+t.shortName+" the ladder may effectively end at the NCAA field, and no secondary landing spot should be read as certain.";
+  if(r===0)return "Early read: tracking toward the NCAA Tournament field of 76. The job now is protecting the résumé — stacking top-quadrant wins and avoiding bad losses — to stay out of the 24-team Opening Round.";
+  if(r===1)return "Early read: first teams out territory — exactly the band that becomes the "+full[1]+"'s No. 1 seeds. Quality wins and no bad losses when NET arrives are how "+t.shortName+" climbs into the field; otherwise the "+full[1]+" ("+(g==="men"?"24":"24")+" teams) is the landing spot, if the invitation is accepted.";
+  if(r===2)return "Early read: outside the NCAA and "+full[1]+" pictures today, tracking toward the "+full[2]+". The realistic door back up is the conference tournament (Path A) or a second-half surge that rebuilds the résumé.";
+  return "Early read: season-over territory today. In a one-bid league the conference tournament is still a live door — win it and the résumé no longer matters.";
+}
+/* ---- ESPN live standings parser (v2 standings payload) ---- */
+function parseEspnStandings(payload){
+  var out={};
+  if(!payload||!payload.children)return out;
+  payload.children.forEach(function(ch){
+    var conf=ch.name;
+    var entries=(ch.standings&&ch.standings.entries)||[];
+    entries.forEach(function(e){
+      var t=e.team; if(!t||!t.id)return;
+      var first={}, confRec=null;
+      (e.stats||[]).forEach(function(s){
+        if(s.name==="vs. Conf.")confRec=s.displayValue;
+        else if(!(s.name in first))first[s.name]=s;
+      });
+      var wins=first.wins?Number(first.wins.value):0, losses=first.losses?Number(first.losses.value):0;
+      var cw=0,cl=0;
+      if(confRec&&confRec.indexOf("-")>0){var parts=confRec.split("-");cw=Number(parts[0]);cl=Number(parts[1]);}
+      out[String(t.id)]={wins:wins,losses:losses,confWins:cw,confLosses:cl,conference:conf};
+    });
+  });
+  return out;
+}
+var ESPN_URLS={
+ men:"https://site.api.espn.com/apis/v2/sports/basketball/mens-college-basketball/standings?season=2027",
+ women:"https://site.api.espn.com/apis/v2/sports/basketball/womens-college-basketball/standings?season=2027"
+};
+/* ---- state ---- */
+function loadJSON(k,f){try{var v=localStorage.getItem(PREFIX+k);return v?JSON.parse(v):f;}catch(e){return f;}}
+function saveJSON(k,v){try{localStorage.setItem(PREFIX+k,JSON.stringify(v));}catch(e){}}
+var snapshot=window.CARGARAN_SNAPSHOT||{asOf:null,netStatus:"",men:{teams:[],bubble:[],apTop25:[]},women:{teams:[],bubble:[],apTop25:[]}};
+var data=loadJSON("cache",null)||snapshot;
+var gender="men", selectedId=null, search="", confFilter="";
+var follows={}; loadJSON("follow",[]).forEach(function(id){follows[id]=1;});
+function $(id){return document.getElementById(id);}
+function esc(s){return String(s==null?"":s).replace(/&/g,"&amp;").replace(/</g,"&lt;");}
+function byId(g,id){var a=data[g].teams;for(var i=0;i<a.length;i++)if(a[i].id===id)return a[i];return null;}
+function badge(t){var r=rungFor(t),labels=rungLabels(gender),colors=["var(--accent)","var(--teal)","var(--gold)","var(--dim)"];return '<span class="badge" style="background:'+colors[r]+'">'+labels[r]+"</span>";}
+function ratingHtml(t){return t.rating!=null?'<span class="cr">Cargaran Rating '+(t.rating>=0?"+":"")+Number(t.rating).toFixed(1)+(t.ratingRank!=null?" · #"+t.ratingRank:"")+"</span>":"";}
+function rowHtml(t,showConf){
+  var fav=follows[t.id];
+  return '<div class="row team-row" data-team="'+t.id+'">'
+   +'<button class="star" data-follow="'+t.id+'" aria-label="Follow '+esc(t.name)+'">'+(fav?"★":"☆")+"</button>"
+   +'<span class="nm" data-open="'+t.id+'">'+esc(t.name)+(t.apRank!=null?'<span class="ap">#'+t.apRank+"</span>":"")
+   +"<small>"+esc(confShort(t.conference))+" · "+t.wins+"-"+t.losses+(t.declineNote?" · decline history":"")+"</small></span>"
+   +ratingHtml(t)
+   +'<span class="rec">'+t.wins+"-"+t.losses+"</span>"+badge(t)+"</div>";
+}
+function confStandings(t){
+  var a=data[gender].teams.filter(function(x){return x.conference===t.conference;});
+  a.sort(function(x,y){return (y.confWins-x.confWins)||(winPct(y)-winPct(x))||(x.name<y.name?-1:1);});
+  return a;
+}
+function renderDetail(){
+  var el=$("detailSection"); if(!el)return;
+  var t=selectedId?byId(gender,selectedId):null;
+  if(!t){el.innerHTML="";return;}
+  var stand=confStandings(t), pos=stand.findIndex(function(x){return x.id===t.id;})+1;
+  var r=rungFor(t), ladder=ladderInfo(gender);
+  var h='<div class="card" style="margin-top:14px"><div style="display:flex;gap:10px;align-items:flex-start">'
+   +'<div style="flex:1;min-width:0"><h3 style="font-size:20px;text-transform:none">'+esc(t.name)+"</h3>"
+   +'<p class="sub" style="margin:0">'+esc(t.conference)+" · "+t.wins+"-"+t.losses+" overall · "+t.confWins+"-"+t.confLosses+" in conference"
+   +(pos>0?" · No. "+pos+" in the standings":"")+(t.streak?" · Streak "+esc(t.streak):"")+"</p>"
+   +'<p class="sub" style="margin:2px 0 0">'+(t.apRank!=null?"AP No. "+t.apRank:"Unranked in the AP poll")+(t.coachesRank!=null?" · Coaches No. "+t.coachesRank:"")+" · NET: not yet published</p>"
+   +'<p style="margin:8px 0 0">'+ratingHtml(t)+"</p></div>"+badge(t)+"</div>"
+   +'<ol class="ladder" style="margin-top:10px">'
+   +ladder.map(function(x,i){return '<li class="'+(i===r?"active":"")+'"><span class="n" style="background:'+["var(--accent)","var(--teal)","var(--gold)","var(--dim)"][i]+';opacity:'+(i===r?1:.45)+'">'+(i+1)+'</span><div style="flex:1"><strong>'+x.name+'</strong> <small style="color:var(--dim)">'+x.size+" · "+x.note+"</small></div>"+(i===r?'<span style="font-size:11px;font-weight:900;color:var(--accent)">TRACKING HERE</span>':"")+"</li>";}).join("")
+   +"</ol>"
+   +'<p class="sub">'+esc(ladderText(t,gender))+"</p>"
+   +'<p class="sub"><strong>Seed path:</strong> '+esc(seedText(t,gender))+"</p>"
+   +'<p class="sub"><strong>Conference path:</strong> Win the '+esc(confShort(t.conference))+" tournament, take one of the 32 automatic bids. Conference tournaments run Mar 1–14, ending on Selection Sunday (Mar 14, 2027).</p>"
+   +"</div>";
+  if(t.declineNote)h+='<div class="card" style="margin-top:10px;border-left:4px solid var(--accent)"><h3>Decline history — read before projecting</h3><p class="sub" style="margin:0">'+esc(t.declineNote)+"</p></div>";
+  if(gender==="men"&&CROWN[t.conference])h+='<div class="card" style="margin-top:10px"><h3>The Crown contract rule applies here</h3><p class="sub" style="margin:0">'+esc(t.shortName)+" plays in a Crown partner league ("+esc(confShort(t.conference))+"). If it lands a College Basketball Crown auto bid — top two non-NCAA teams in the league by NET — and declines it, it is contractually barred from the NIT too.</p></div>";
+  h+='<div class="card" style="margin-top:10px"><h3>'+esc(confShort(t.conference))+' standings</h3><ol class="list">'
+   +stand.map(function(x,i){return '<li class="row" data-team="'+x.id+'"><span style="width:22px;text-align:right;color:var(--dim);font-weight:700">'+(i+1)+'</span><span class="nm" data-open="'+x.id+'" style="'+(x.id===t.id?"font-weight:900":"")+'">'+esc(x.name)+(x.apRank!=null?'<span class="ap">AP '+x.apRank+"</span>":"")+'</span><span class="rec">'+x.confWins+"-"+x.confLosses+" · "+x.wins+"-"+x.losses+"</span></li>";}).join("")
+   +"</ol></div>";
+  el.innerHTML=h; wire(el);
+}
+function wire(root){
+  if(!root||typeof root.querySelectorAll!=="function")return;
+  root.querySelectorAll("[data-open]").forEach(function(n){n.addEventListener("click",function(){selectedId=n.getAttribute("data-open");renderDetail();var d=$("detailSection");if(d&&d.scrollIntoView)d.scrollIntoView({behavior:"smooth",block:"start"});});});
+  root.querySelectorAll("[data-follow]").forEach(function(n){n.addEventListener("click",function(ev){if(ev&&ev.stopPropagation)ev.stopPropagation();var id=n.getAttribute("data-follow");if(follows[id])delete follows[id];else follows[id]=1;saveJSON("follow",Object.keys(follows));render();});});
+}
+function render(){
+  var g=data[gender];
+  $("menBtn").className=gender==="men"?"on":""; $("womenBtn").className=gender==="women"?"on":"";
+  $("menBtn").setAttribute("aria-selected",gender==="men"?"true":"false"); $("womenBtn").setAttribute("aria-selected",gender==="women"?"true":"false");
+  $("ffPill").textContent=gender==="men"?"Final Four · Apr 3 & 5 · Detroit":"Final Four · Apr 2 & 4 · Columbus";
+  $("ladderNames").textContent=gender==="men"?"men fall to the NIT (24), then the College Basketball Crown (8)":"women fall to the WBIT (24), then the WNIT (32–48)";
+  var asOf=data.asOf?new Date(data.asOf):null;
+  var asOfTxt=asOf?asOf.toLocaleDateString(undefined,{month:"short",day:"numeric",year:"numeric"}):"—";
+  $("asOfLine").textContent=g.teams.length+" Division I teams · 32 conferences · Data as of "+asOfTxt;
+  $("footAsOf").textContent="Data as of "+asOfTxt+". Records refresh from ESPN on every open; ratings refresh by snapshot update.";
+  $("netLine").textContent=(data.netStatus||"NET rankings are not published until early December, then update daily through Selection Sunday.")+" Every read below is labeled an early read built on polls, records, and conference strength — no invented NET numbers.";
+  var sel=$("confSelect"), cur=sel.value||confFilter;
+  var confs=[]; g.teams.forEach(function(t){if(confs.indexOf(t.conference)<0)confs.push(t.conference);}); confs.sort();
+  sel.innerHTML='<option value="">All 32 conferences</option>'+confs.map(function(c){return '<option value="'+esc(c)+'">'+esc(c)+"</option>";}).join("");
+  sel.value=confs.indexOf(cur)>=0?cur:""; confFilter=sel.value;
+  var favTeams=g.teams.filter(function(t){return follows[t.id];});
+  $("followingSection").innerHTML=favTeams.length?("<h2>Following</h2>"+favTeams.map(function(t){return rowHtml(t);}).join("")):"";
+  wire($("followingSection"));
+  var bmap={}; g.teams.forEach(function(t){bmap[t.id]=t;});
+  $("bubbleSection").innerHTML='<div class="card" style="padding:6px 12px">'+g.bubble.slice(0,40).map(function(id,i){var t=bmap[id];if(!t)return "";return '<div class="row team-row" data-team="'+t.id+'" style="border:0;border-bottom:1px solid var(--border);border-radius:0;margin:0;background:none"><span style="width:26px;text-align:right;font-weight:900;color:var(--dim)">'+(i+1)+'</span><button class="star" data-follow="'+t.id+'" aria-label="Follow '+esc(t.name)+'">'+(follows[t.id]?"★":"☆")+'</button><span class="nm" data-open="'+t.id+'">'+esc(t.name)+"<small>"+esc(confShort(t.conference))+"</small></span>"+ratingHtml(t)+'<span class="rec">'+t.wins+"-"+t.losses+"</span>"+badge(t)+"</div>";}).join("")+"</div>";
+  wire($("bubbleSection"));
+  $("top25Title").textContent="AP Top 25 · "+(gender==="men"?"Men":"Women");
+  $("top25Section").innerHTML=g.apTop25.map(function(id){var t=bmap[id];if(!t)return "";return rowHtml(t);}).join("");
+  wire($("top25Section"));
+  var q=search.trim().toLowerCase();
+  var list=g.teams.filter(function(t){return (!confFilter||t.conference===confFilter)&&(!q||t.name.toLowerCase().indexOf(q)>=0||t.shortName.toLowerCase().indexOf(q)>=0);});
+  var html="", lastConf=null;
+  var sorted=list.slice().sort(function(a,b){return a.conference===b.conference?(a.name<b.name?-1:1):(a.conference<b.conference?-1:1);});
+  sorted.forEach(function(t){if(t.conference!==lastConf){lastConf=t.conference;html+='<div class="conf-h">'+esc(t.conference)+"</div>";}html+=rowHtml(t);});
+  $("teamsSection").innerHTML=html||'<p class="sub">No teams match that search.</p>';
+  wire($("teamsSection"));
+  renderDetail();
+}
+/* ---- live refresh ---- */
+function refreshLive(){
+  if(typeof fetch!=="function")return;
+  var done=0;
+  ["men","women"].forEach(function(g){
+    fetch(ESPN_URLS[g]).then(function(r){return r.json();}).then(function(payload){
+      var map=parseEspnStandings(payload); var changed=false;
+      data[g].teams.forEach(function(t){var m=map[t.id];if(m){t.wins=m.wins;t.losses=m.losses;t.confWins=m.confWins;t.confLosses=m.confLosses;t.winPct=(m.wins+m.losses)>0?Math.round(m.wins/(m.wins+m.losses)*10000)/10000:0;changed=true;}});
+      done++; if(done===2){data.asOf=new Date().toISOString();saveJSON("cache",data);var ll=$("liveLine");if(ll)ll.textContent="· Live records updated from ESPN";render();}
+    }).catch(function(){done++;});
+  });
+}
+/* ---- ad gate ---- */
+function maybeAd(){
+  var st=loadJSON("adstate",{opens:0,lastAd:0}); st.opens=(st.opens||0)+1;
+  var now=Date.now(), show=st.opens>=2&&(!st.lastAd||now-st.lastAd>=3600000);
+  if(show)st.lastAd=now;
+  saveJSON("adstate",st);
+  if(!show)return;
+  var ov=$("adOverlay"); if(!ov)return; ov.className="overlay open";
+  var left=3, c=$("adCount"), btn=$("adClose");
+  var iv=setInterval(function(){left--;if(c)c.textContent=left>0?("Ad ends in "+left+"s…"):"You can close this ad break now";if(left<=0){clearInterval(iv);if(btn)btn.disabled=false;}},1000);
+  if(btn)btn.addEventListener("click",function(){ov.className="overlay";});
+  setInterval(function(){maybeAdHourly();},3600000);
+}
+function maybeAdHourly(){var st=loadJSON("adstate",{opens:0,lastAd:0});if(st.opens>=2&&(!st.lastAd||Date.now()-st.lastAd>=3600000)){st.lastAd=Date.now();saveJSON("adstate",st);var ov=$("adOverlay");if(ov)ov.className="overlay open";var btn=$("adClose");if(btn){btn.disabled=false;btn.addEventListener("click",function(){ov.className="overlay";});}}}
+/* ---- events ---- */
+$("menBtn").addEventListener("click",function(){gender="men";selectedId=null;search="";var si=$("searchInput");if(si)si.value="";render();});
+$("womenBtn").addEventListener("click",function(){gender="women";selectedId=null;search="";var si=$("searchInput");if(si)si.value="";render();});
+$("searchInput").addEventListener("input",function(e){search=e.target.value;render();});
+$("confSelect").addEventListener("change",function(e){confFilter=e.target.value;render();});
+render(); maybeAd(); refreshLive();
+if(typeof window!=="undefined"){window.__bd={parseEspnStandings:parseEspnStandings,rungFor:rungFor,getData:function(){return data;},getFollows:function(){return follows;}};}
+})();
+</script>
+<script>
+if ("serviceWorker" in navigator) { navigator.serviceWorker.register("sw.js").catch(function(){}); }
+</script>
+</body>
+</html>
