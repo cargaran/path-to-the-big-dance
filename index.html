@@ -135,7 +135,7 @@ p.sub{color:var(--dim);font-size:14px;line-height:1.5;margin:4px 0 10px;max-widt
   <footer class="foot">
     <p id="footAsOf"></p>
     <p>Records and polls via ESPN. The Cargaran Rating is one number per team, computed from published ratings inputs — its components are never shown. Format, selection rules, dates, and decline history verified Nov 28, 2026 from NCAA.com, NCAA.org, Fox Sports/AEG, and womensnit.com. Secondary-tournament spots are invitations, never guarantees: programs can and do decline them.</p>
-    <p><strong>Path to the Big Dance</strong> by Cargaran · <a href="https://muse.ai/s/cargaran-privacy-policies-bxn6yr32nxfxd3/Yr1BlH4d2e_Ij47E-6pFnceC9TTk2ppeSZ08MAP-DOQ#path-to-the-big-dance">Privacy Policy</a></p>
+    <p><strong>Path to the Big Dance</strong> by Cargaran · <a href="https://muse.ai/s/cargaran-privacy-policies-bxn6yr32nxfxd3/Yr1BlH4d2e_Ij47E-6pFnceC9TTk2ppeSZ08MAP-DOQ#path-to-the-big-dance">Privacy Policy</a> · <a href="https://cargaran.github.io/cargaran-ratings/about.html">How Cargaran works</a></p>
   </footer>
 </div>
 
@@ -148,7 +148,7 @@ p.sub{color:var(--dim);font-size:14px;line-height:1.5;margin:4px 0 10px;max-widt
       <p class="sub" style="margin:0 auto">In the store app a short ad plays here. Sports categories get priority — sports drinks, sporting goods, live events.</p>
       <p id="adCount" style="font-size:13px;color:var(--dim);margin:10px 0 0">Ad ends in 3s…</p>
     </div>
-    <div style="display:flex;gap:8px;margin-top:14px"><button class="btn primary" id="adClose" disabled style="flex:1">Close</button></div>
+    <div style="display:flex;gap:8px;margin-top:14px"><button class="btn primary" id="adClose" style="flex:1">Close</button></div>
   </div>
 </div>
 
@@ -419,9 +419,16 @@ function maybeAd(){
   saveJSON("adstate",st);
   if(!show)return;
   var ov=$("adOverlay"); if(!ov)return; ov.className="overlay open";
+  /* ad-overlay-click-fix-v1: the placeholder must never trap the page. Close is
+     enabled immediately (it used to be disabled for the 3s countdown, leaving
+     every team row unclickable behind the full-screen overlay), and a tap on
+     the dimmed backdrop dismisses it too. Frequency is unchanged: the gate
+     still fires only from the second open, at most once an hour. */
   var left=3, c=$("adCount"), btn=$("adClose");
-  var iv=setInterval(function(){left--;if(c)c.textContent=left>0?("Ad ends in "+left+"s…"):"You can close this ad break now";if(left<=0){clearInterval(iv);if(btn)btn.disabled=false;}},1000);
+  if(btn)btn.disabled=false;
+  var iv=setInterval(function(){left--;if(c)c.textContent=left>0?("Ad ends in "+left+"s…"):"You can close this ad break now";if(left<=0)clearInterval(iv);},1000);
   if(btn)btn.addEventListener("click",function(){ov.className="overlay";});
+  ov.addEventListener("click",function(e){if(e.target===ov)ov.className="overlay";});
   setInterval(function(){maybeAdHourly();},3600000);
 }
 function maybeAdHourly(){var st=loadJSON("adstate",{opens:0,lastAd:0});if(st.opens>=2&&(!st.lastAd||Date.now()-st.lastAd>=3600000)){st.lastAd=Date.now();saveJSON("adstate",st);var ov=$("adOverlay");if(ov)ov.className="overlay open";var btn=$("adClose");if(btn){btn.disabled=false;btn.addEventListener("click",function(){ov.className="overlay";});}}}
