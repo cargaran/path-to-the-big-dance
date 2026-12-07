@@ -184,7 +184,7 @@ window.__bdBooted=false;
   <footer class="foot">
     <p id="footAsOf"></p>
     <p>Records and polls via ESPN. The Cargaran Rating is one number per team, computed from published ratings inputs — its components are never shown. Format, selection rules, dates, and decline history verified Nov 28, 2026 from NCAA.com, NCAA.org, Fox Sports/AEG, and womensnit.com. Secondary-tournament spots are invitations, never guarantees: programs can and do decline them.</p>
-    <p><strong>Path to the Big Dance</strong> by Cargaran · <a href="https://muse.ai/s/cargaran-privacy-policies-bxn6yr32nxfxd3/Yr1BlH4d2e_Ij47E-6pFnceC9TTk2ppeSZ08MAP-DOQ#path-to-the-big-dance">Privacy Policy</a> · <a href="https://cargaran.github.io/cargaran-ratings/about.html">How Cargaran works</a></p>
+    <p><strong>Path to the Big Dance</strong> by Cargaran · <a href="https://cargaran.github.io/">Home</a> · <a href="https://cargaran.github.io/about.html">About</a> · <a href="https://cargaran.github.io/privacy.html">Privacy Policy</a> · <a href="https://cargaran.github.io/contact.html">Contact</a> · <a href="https://cargaran.github.io/cargaran-ratings/about.html">How Cargaran works</a></p>
   </footer>
 </div>
 
@@ -194,7 +194,7 @@ window.__bdBooted=false;
     <div class="adbox">
       <div style="font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--dim);font-weight:800">Advertisement</div>
       <p style="font-weight:900;font-size:19px;margin:8px 0 4px">Path to the Big Dance</p>
-      <p class="sub" style="margin:0 auto">In the store app a short ad plays here. Sports categories get priority — sports drinks, sporting goods, live events.</p>
+      <p class="sub" style="margin:0 auto">Ads on this site are served by Google AdSense. See our <a href="https://cargaran.github.io/privacy.html">Privacy Policy</a> for how advertising cookies work.</p>
       <p id="adCount" style="font-size:13px;color:var(--dim);margin:10px 0 0">Ad ends in 3s…</p>
     </div>
     <div style="display:flex;gap:8px;margin-top:14px"><button class="btn primary" id="adClose" style="flex:1">Close</button></div>
@@ -569,7 +569,7 @@ function loadAdState(){
 }
 function maybeAd(){
   var st=loadAdState(); st.opens=(st.opens||0)+1;
-  var now=Date.now(), show=st.opens>=2&&(!st.lastAd||now-st.lastAd>=3600000);
+  var now=Date.now(), show=false;
   if(show)st.lastAd=now;
   saveJSON("adstate",st);
   if(!show)return;
@@ -586,7 +586,7 @@ function maybeAd(){
   ov.addEventListener("click",function(e){if(e.target===ov)ov.className="overlay";});
   setInterval(function(){maybeAdHourly();},3600000);
 }
-function maybeAdHourly(){var st=loadAdState();if(st.opens>=2&&(!st.lastAd||Date.now()-st.lastAd>=3600000)){st.lastAd=Date.now();saveJSON("adstate",st);var ov=$("adOverlay");if(ov)ov.className="overlay open";var btn=$("adClose");if(btn){btn.disabled=false;btn.addEventListener("click",function(){ov.className="overlay";});}}}
+function maybeAdHourly(){var st=loadAdState();if(false){st.lastAd=Date.now();saveJSON("adstate",st);var ov=$("adOverlay");if(ov)ov.className="overlay open";var btn=$("adClose");if(btn){btn.disabled=false;btn.addEventListener("click",function(){ov.className="overlay";});}}}
 /* ---- events ---- */
 function setTab(t){if(t!=="overview"&&t!=="picture")return;activeTab=t;render();}
 $("tabBtnOverview").addEventListener("click",function(){setTab("overview");});
